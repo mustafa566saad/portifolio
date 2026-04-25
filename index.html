@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mustafa Saad | Backend .NET Developer</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Image-Inspired Dark Theme (Olive & Light Blue) */
+            --bg-color: #111410; 
+            --surface-color: #1a1e18; 
+            --primary-color: #8ab6d6; 
+            --secondary-color: #6b7754; 
+            --text-main: #f0f2eb;
+            --text-muted: #a3a89e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* 3D Background Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            /* Gradient fallback behind the 3D canvas */
+            background: radial-gradient(circle at center, #1a1e18 0%, #111410 100%);
+        }
+
+        /* Navbar */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            background: rgba(17, 20, 16, 0.7);
+            backdrop-filter: blur(15px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(138, 182, 214, 0.1);
+        }
+        nav .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-shadow: 0 0 10px rgba(138, 182, 214, 0.4);
+        }
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+        nav ul li a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+            font-size: 15px;
+        }
+        nav ul li a:hover {
+            color: var(--primary-color);
+            text-shadow: 0 0 8px var(--primary-color);
+        }
+
+        /* Section Global */
+        section {
+            padding: 100px 10%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 50px;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px rgba(138, 182, 214, 0.3);
+        }
+
+        /* Hero Section */
+        #home {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 150px;
+        }
+        .hero-text {
+            max-width: 600px;
+            background: rgba(17, 20, 16, 0.5); /* Slight dark overlay for readability */
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(138, 182, 214, 0.1);
+        }
+        .hero-text h1 {
+            font-size: 50px;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--primary-color), var(--text-main));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-text h2 {
+            font-size: 24px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+        .hero-text h2 span {
+            color: var(--primary-color);
+            border-right: 2px solid var(--primary-color);
+            animation: blink 0.7s infinite;
+        }
+        .hero-text p {
+            color: var(--text-muted);
+            line-height: 1.8;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        .btn {
+            padding: 12px 30px;
+            background: rgba(17, 20, 16, 0.8);
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.4s;
+            box-shadow: 0 0 10px rgba(138, 182, 214, 0.15);
+            display: inline-block;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn:hover {
+            background: var(--primary-color);
+            color: var(--bg-color);
+            box-shadow: 0 0 20px var(--primary-color);
+        }
+        .social-icons {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+        }
+        .social-icons a {
+            color: var(--text-muted);
+            font-size: 26px;
+            transition: 0.3s;
+        }
+        .social-icons a:hover {
+            color: var(--primary-color);
+            transform: translateY(-5px);
+            text-shadow: 0 0 10px var(--primary-color);
+        }
+
+        /* Hero Image */
+        .hero-img-container {
+            position: relative;
+            width: 350px;
+            height: 350px;
+        }
+        .hero-img-container::before {
+            content: '';
+            position: absolute;
+            top: -10px; left: -10px; right: -10px; bottom: -10px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            z-index: -1;
+            animation: pulse-ring 2.5s infinite alternate;
+        }
+        .hero-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid var(--bg-color);
+        }
+
+        /* Cards Background Fix for 3D visibility */
+        .skill-category, .timeline-content, .project-card, .contact-container {
+            background: rgba(26, 30, 24, 0.6); /* Semi-transparent */
+            backdrop-filter: blur(10px);
+        }
+
+        /* Categorized Skills Section */
+        .skills-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        .skill-category {
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(138, 182, 214, 0.15);
+            transition: 0.4s;
+        }
+        .skill-category:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 20px rgba(138, 182, 214, 0.15);
+        }
+        .skill-category h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(138, 182, 214, 0.2);
+            padding-bottom: 10px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .skill-tags span {
+            background: rgba(138, 182, 214, 0.08);
+            color: var(--text-main);
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(138, 182, 214, 0.2);
+            font-size: 13px;
+            transition: 0.3s;
+            cursor: default;
+        }
+        .skill-tags span:hover {
+            background: var(--primary-color);
+            color: var(--bg-color);
+            box-shadow: 0 0 10px var(--primary-color);
+        }
+
+        /* Experience Timeline */
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            background: var(--primary-color);
+            top: 0; bottom: 0; left: 50%;
+            margin-left: -1px;
+            box-shadow: 0 0 10px rgba(138, 182, 214, 0.3);
+        }
+        .timeline-item {
+            padding: 20px 40px;
+            position: relative;
+            background-color: inherit;
+            width: 50%;
+        }
+        .timeline-item.left { left: 0; text-align: right; }
+        .timeline-item.right { left: 50%; }
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            right: -10px;
+            background-color: var(--bg-color);
+            border: 4px solid var(--primary-color);
+            top: 25px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        .timeline-item.right::after {
+            left: -10px;
+        }
+        .timeline-content {
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(138, 182, 214, 0.15);
+            transition: 0.3s;
+        }
+        .timeline-content:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 20px rgba(138, 182, 214, 0.15);
+        }
+        .timeline-content h3 { color: var(--primary-color); }
+        .timeline-content h4 { color: var(--text-main); margin: 5px 0 10px; font-size: 14px;}
+        .timeline-content p { color: var(--text-muted); font-size: 14px; }
+
+        /* Projects & Volunteer Cards */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        .project-card {
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(138, 182, 214, 0.15);
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: -100%; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(transparent, rgba(138, 182, 214, 0.1));
+            transition: 0.4s;
+            z-index: -1;
+        }
+        .project-card:hover::before {
+            top: 0;
+        }
+        .project-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 30px rgba(138, 182, 214, 0.15);
+        }
+        .project-card h3 { color: var(--primary-color); margin-bottom: 10px; }
+        .project-card .subtitle { color: var(--text-main); font-weight: 600; margin-bottom: 10px; font-size: 14px;}
+        .project-card p { color: var(--text-muted); font-size: 14px; margin-bottom: 15px; line-height: 1.6;}
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .tech-stack span {
+            background: rgba(138, 182, 214, 0.1);
+            color: var(--primary-color);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        /* Contact Section */
+        .contact-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px;
+            border-radius: 15px;
+            border: 1px solid rgba(138, 182, 214, 0.15);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            width: 100%;
+        }
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(138, 182, 214, 0.2);
+            background: rgba(0,0,0,0.4);
+            color: var(--text-main);
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .input-group input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 10px rgba(138, 182, 214, 0.2);
+        }
+        .contact-form .btn {
+            width: 100%;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        /* Animations */
+        @keyframes blink { 50% { border-color: transparent; } }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(138, 182, 214, 0.4); }
+            100% { transform: scale(1.04); box-shadow: 0 0 0 15px rgba(138, 182, 214, 0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            #home { flex-direction: column-reverse; text-align: center; justify-content: center;}
+            .hero-text { margin-top: 50px; }
+            .timeline::after { left: 31px; }
+            .timeline-item { width: 100%; padding-left: 70px; padding-right: 25px; }
+            .timeline-item.left { text-align: left; }
+            .timeline-item.left::after, .timeline-item.right::after { left: 21px; }
+            nav ul { display: none; }
+            .contact-container { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <nav>
+        <div class="logo">&lt;Mustafa Saad&gt;</div>
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#experience">Experience</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#volunteer">Volunteer</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <section id="home">
+        <div class="hero-text" data-aos="fade-right" data-aos-duration="1000">
+            <h1>Mustafa Saad</h1>
+            <h2>I'm a <span id="typewriter"></span></h2>
+            <p>Junior Software Engineer and .NET Backend Developer with hands-on experience in C#, ASP.NET Core, and RESTful API development. Skilled in building scalable, secure, and maintainable backend systems. Passionate about Clean Architecture, SOLID principles, and exploring cloud-native technologies.</p>
+            <div class="hero-btns">
+             <a href="#contact" class="btn">Hire Me <i class="fas fa-paper-plane"></i></a>
+             <a href="Mustafa_Saad_CV.pdf" target="_blank" class="btn">Open CV <i class="fas fa-external-link-alt"></i></a>
+             </div>
+            
+            <div class="social-icons">
+                <a href="https://www.linkedin.com/in/mustafa-saad-423357299" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                <a href="https://github.com/mustafa566saad" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                <a href="mailto:m.msaad566j@gmail.com" aria-label="Email"><i class="fas fa-envelope"></i></a>
+                <a href="https://wa.me/201227693700" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+            </div>
+        </div>
+        
+        <div class="hero-img-container" data-aos="fade-left" data-aos-duration="1000">
+            <img src="me.jpeg" alt="Mustafa Saad" class="hero-img">
+        </div>
+    </section>
+
+    <section id="skills">
+        <h2 class="section-title" data-aos="fade-up">Technical & Soft Skills</h2>
+        <div class="skills-container">
+            <div class="skill-category" data-aos="fade-up" data-aos-delay="100">
+                <h3><i class="fas fa-code"></i> Programming & Backend</h3>
+                <div class="skill-tags">
+                    <span>C#</span> <span>C++</span> <span>Java</span> <span>ASP.NET Core</span> <span>Web API</span> <span>RESTful Services</span> <span>MVC</span> <span>Dependency Injection</span>
+                </div>
+            </div>
+            <div class="skill-category" data-aos="fade-up" data-aos-delay="200">
+                <h3><i class="fas fa-database"></i> Database & ORM</h3>
+                <div class="skill-tags">
+                    <span>Microsoft SQL Server</span> <span>T-SQL</span> <span>Entity Framework Core</span> <span>LINQ</span> <span>DB Design</span>
+                </div>
+            </div>
+            <div class="skill-category" data-aos="fade-up" data-aos-delay="300">
+                <h3><i class="fas fa-layer-group"></i> Architecture & Core</h3>
+                <div class="skill-tags">
+                    <span>Clean Architecture</span> <span>SOLID Principles</span> <span>Design Patterns</span> <span>OOP / OOD</span> <span>Data Structures</span> <span>Algorithms</span> <span>Performance Optimization</span>
+                </div>
+            </div>
+            <div class="skill-category" data-aos="fade-up" data-aos-delay="400">
+                <h3><i class="fas fa-shield-alt"></i> Testing, Cloud & Tools</h3>
+                <div class="skill-tags">
+                    <span>xUnit</span> <span>JWT</span> <span>API Security</span> <span>AWS</span> <span>Git & GitHub</span> <span>Postman</span> <span>Visual Studio</span> <span>SSMS</span>
+                </div>
+            </div>
+            <div class="skill-category" data-aos="fade-up" data-aos-delay="500">
+                <h3><i class="fas fa-users"></i> Soft Skills</h3>
+                <div class="skill-tags">
+                    <span>Leadership</span> <span>Time Management</span> <span>Problem Solving</span> <span>Debugging</span> <span>Team Collaboration</span> <span>Community Leadership</span> <span>Event Organization</span> <span>Public Relations</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="experience">
+        <h2 class="section-title" data-aos="fade-up">Journey & Education</h2>
+        <div class="timeline">
+            <div class="timeline-item left" data-aos="fade-right">
+                <div class="timeline-content">
+                    <h3>.NET Backend Developer Intern</h3>
+                    <h4>Space Tech | Jan 2026 - Present</h4>
+                    <p>Developing RESTful Web APIs, designing database schemas using EF Core, and applying Clean Code & SOLID principles in real-world projects.</p>
+                </div>
+            </div>
+            <div class="timeline-item right" data-aos="fade-left">
+                <div class="timeline-content">
+                    <h3>Bachelor's in Information Systems</h3>
+                    <h4>Damanhur University | Oct 2023 - Present</h4>
+                    <p>Faculty of Computers and Information. Academic foundation in technology and software engineering alongside active student life participation.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="volunteer">
+        <h2 class="section-title" data-aos="fade-up">Volunteer Experience</h2>
+        <div class="projects-grid">
+            <div class="project-card" data-aos="fade-up" data-aos-delay="100">
+                <h3>Community Leader & Tech Committee</h3>
+                <p class="subtitle">ICPC Damanhur</p>
+                <p>Oct 2024 - Present</p>
+                <p>Leading community initiatives, organizing technical events, and guiding members within the competitive programming community.</p>
+            </div>
+            <div class="project-card" data-aos="fade-up" data-aos-delay="200">
+                <h3>PR, HR & Organizer</h3>
+                <p class="subtitle">GDG & GDG On Campus Damanhur</p>
+                <p>Dec 2023 - Present</p>
+                <p>Managing public relations, human resources, and event organization for Google Developer Groups to foster a strong tech community on campus.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects">
+        <h2 class="section-title" data-aos="fade-up">Featured Projects</h2>
+        <div class="projects-grid">
+            <div class="project-card" data-aos="fade-up" data-aos-delay="100">
+                <h3>E-Commerce Platform API</h3>
+                <p>Developed a highly scalable RESTful Web API. Implemented Redis caching to optimize performance and secured endpoints using JWT Authentication.</p>
+                <div class="tech-stack">
+                    <span>ASP.NET Core</span> <span>Redis</span> <span>JWT</span> <span>Clean Architecture</span>
+                </div>
+            </div>
+            <div class="project-card" data-aos="fade-up" data-aos-delay="200">
+                <h3>Clinic Management System</h3>
+                <p>Robust healthcare management API leveraging EF Core and LINQ. Built with loosely coupled architecture using Repository Pattern and SOLID principles.</p>
+                <div class="tech-stack">
+                    <span>C#</span> <span>EF Core</span> <span>LINQ</span> <span>SOLID</span>
+                </div>
+            </div>
+            <div class="project-card" data-aos="fade-up" data-aos-delay="300">
+                <h3>Hotel Booking System</h3>
+                <p>Secure, high-performance Web API. Integrated complex data relationships using EF Core and implemented comprehensive unit testing using xUnit.</p>
+                <div class="tech-stack">
+                    <span>SQL Server</span> <span>xUnit</span> <span>Unit of Work</span> <span>JWT</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+    <h2 class="section-title" data-aos="fade-up">Contact Me</h2>
+    <div class="contact-container" data-aos="zoom-in" data-aos-delay="100">
+        <form class="contact-form" action="https://formspree.io/f/xaqakbqk" method="POST">
+            <div class="input-group">
+                <input type="text" name="name" placeholder="Name" required>
+            </div>
+            <div class="input-group">
+                <input type="email" name="email" placeholder="Email Address" required>
+            </div>
+            <div class="input-group">
+                <input type="tel" name="whatsapp" placeholder="WhatsApp Number" required>
+            </div>
+            <button type="submit" class="btn">Send Details <i class="fas fa-paper-plane"></i></button>
+        </form>
+    </div>
+</section>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <script>
+        // 1. Initialize AOS Animations
+        AOS.init({ once: true, offset: 100 });
+
+        // 2. Typewriter Effect
+        const textArray = ["Junior Software Engineer", "Backend .NET Developer", "Problem Solver"];
+        let textIndex = 0, charIndex = 0;
+        const typewriterElement = document.getElementById("typewriter");
+
+        function typeWriter() {
+            if (charIndex < textArray[textIndex].length) {
+                typewriterElement.innerHTML += textArray[textIndex].charAt(charIndex);
+                charIndex++;
+                setTimeout(typeWriter, 100);
+            } else setTimeout(eraseText, 2000);
+        }
+
+        function eraseText() {
+            if (charIndex > 0) {
+                typewriterElement.innerHTML = textArray[textIndex].substring(0, charIndex - 1);
+                charIndex--;
+                setTimeout(eraseText, 50);
+            } else {
+                textIndex = (textIndex + 1) % textArray.length;
+                setTimeout(typeWriter, 100);
+            }
+        }
+        document.addEventListener("DOMContentLoaded", () => setTimeout(typeWriter, 1000));
+
+        // 3. Three.js 3D Interactive Background Setup
+        const canvas = document.getElementById('bg-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        
+        const renderer = new THREE.WebGLRenderer({
+            canvas: canvas,
+            alpha: true // Allows CSS background to show through
+        });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.position.z = 30;
+
+        // Create Particles (Stars/Nodes)
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 1500; // Number of particles
+        const posArray = new Float32Array(particlesCount * 3);
+
+        for(let i = 0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 100; // Spread particles across x,y,z
+        }
+
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+        // Material with Primary Theme Color (#8ab6d6)
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.15,
+            color: '#8ab6d6',
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        // Scroll Interaction
+        let currentScroll = 0;
+        window.addEventListener('scroll', () => {
+            currentScroll = window.scrollY;
+        });
+
+        // Animation Loop
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Continuous slow rotation
+            particlesMesh.rotation.y += 0.001;
+            particlesMesh.rotation.x += 0.0005;
+
+            // React to Scroll Position (Adding dynamic movement based on scroll)
+            particlesMesh.rotation.y = currentScroll * 0.001;
+            particlesMesh.position.y = currentScroll * 0.005;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Responsive Resize Handling
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
