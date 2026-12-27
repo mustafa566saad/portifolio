@@ -39,7 +39,7 @@ export function Contact() {
           <a className="text-link" href="mailto:m.msaad566j@gmail.com">m.msaad566j@gmail.com <Icon /></a>
           <div className="links">
             <a href="https://wa.me/201227693700" target="_blank" rel="noopener">WhatsApp <Icon /></a>
-            <a href="https://linkedin.com/in/mustafa-mohammed-423357299" target="_blank" rel="noopener">LinkedIn <Icon /></a>
+            <a href="https://www.linkedin.com/in/mustafa-saad-423357299/" target="_blank" rel="noopener">LinkedIn <Icon /></a>
           </div>
         </div>
         <form onSubmit={send} action="https://formspree.io/f/xaqakbqk" method="post">

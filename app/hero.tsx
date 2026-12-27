@@ -79,7 +79,7 @@ export function Hero() {
       <div className="hero-foot">
         <div className="socials">
           <a href="https://github.com/mustafa566saad" aria-label="GitHub" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#git"/></svg></a>
-          <a href="https://linkedin.com/in/mustafa-mohammed-423357299" aria-label="LinkedIn" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#linkedin"/></svg></a>
+          <a href="https://www.linkedin.com/in/mustafa-saad-423357299/" aria-label="LinkedIn" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#linkedin"/></svg></a>
           <a href="mailto:m.msaad566j@gmail.com" aria-label="Email Mustafa"><svg aria-hidden="true"><use href="#email"/></svg></a>
         </div>
         <a href="#about" className="scroll"><span className="mouse"></span>Scroll to explore</a>
